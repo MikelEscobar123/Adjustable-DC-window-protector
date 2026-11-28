@@ -1,0 +1,4 @@
+ lib=C:\Cadence\OrCADX_25.1\tools\PSpice\Library\diode.lib, offset=604720, size=303
+ lib=C:\Cadence\OrCADX_25.1\tools\PSpice\Library\ediode.lib, offset=21066, size=217
+ lib=C:\Cadence\OrCADX_25.1\tools\PSpice\Library\opamp.lib, offset=53165, size=1419
+ lib=C:\Cadence\OrCADX_25.1\tools\PSpice\Library\irf.lib, offset=154720, size=1752

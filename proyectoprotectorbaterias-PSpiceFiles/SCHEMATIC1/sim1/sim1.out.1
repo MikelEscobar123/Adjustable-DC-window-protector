@@ -1,0 +1,51 @@
+
+**** 11/14/26 23:11:59 ***** PSpice 25.1.0 (18 July 2026) ***** ID# 0 ********
+
+ ** Profile: "SCHEMATIC1-sim1"  [ c:\users\mikel\desktop\tec electrónica\practica5\simulacionproyecto-pspicefiles\schematic1\sim1.sim
+
+
+ ****     CIRCUIT DESCRIPTION
+
+
+******************************************************************************
+
+
+
+
+** Creating circuit file "sim1.cir" 
+** WARNING: THIS AUTOMATICALLY GENERATED FILE MAY BE OVERWRITTEN BY SUBSEQUENT SIMULATIONS
+
+*Libraries: 
+* Profile Libraries :
+* Local Libraries :
+* From [PSPICE NETLIST] section of C:\Users\mikel\AppData\Roaming\SPB_Data\cdssetup\OrCAD_PSpice\25.1.0\PSpice.ini file:
+.lib "nom.lib" 
+
+*Analysis directives: 
+.DC LIN Vbat 14 8.5 -0.05 
+.OPTIONS ADVCONV
+.PROBE64 V(alias(*)) I(alias(*)) W(alias(*)) D(alias(*)) NOISE(alias(*)) 
+.INC "..\SCHEMATIC1.net" 
+
+
+
+**** INCLUDING SCHEMATIC1.net ****
+* source SIMULACIONPROYECTO
+R_Rz         N01885 N01546  1k TC=0,0 
+R_R1         N01622 N01546  47k TC=0,0 
+R_R2         0 N01622  47k TC=0,0 
+R_Rg         N01477 N01473  100 TC=0,0 
+R_Rpd         0 N01477  10k TC=0,0 
+X_U2A         N01622 N01885 N01546 0 N01473 LM324
+D_D1         0 N01885 D1N751 
+X_M1         N01542 N01477 0 IRF540
+V_V1         N01546 0  
++PWL 0 13 5 8.5 10 13 
+R_Rh         N01473 N01622  470k TC=0,0 
+R_RL         N01542 N01546  100 TC=0,0 
+
+**** RESUMING sim1.cir ****
+.END
+
+ERROR(ORPSIM-15090): DC device Vbat is undefined
+
