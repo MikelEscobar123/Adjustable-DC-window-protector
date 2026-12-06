@@ -2,6 +2,9 @@
 
 Diseño de la PCB del protector de ventana, realizado con KiCad 9.0.
 
+> [!NOTE]
+> **Diseño en proceso.** Esta es la revisión 1 de la PCB y no es el diseño final: tiene un error conocido (ver más abajo) y todavía no incluye los LED de señalización del prototipo. Los archivos de esta carpeta cambiarán en próximas revisiones.
+
 ## Contenido
 
 | Ruta | Descripción |
@@ -28,4 +31,4 @@ El esquemático une el nodo de referencia del Zener a GND, por lo que el circuit
 
 ## Fabricación
 
-Para encargar la placa, comprimir el contenido de `gerber/` en un `.zip` y subirlo al fabricante. Los archivos se generaron con la configuración por defecto de KiCad 9.
+No se recomienda fabricar esta revisión sin aplicar antes la corrección descrita arriba. Para encargar la placa, comprimir el contenido de `gerber/` en un `.zip` y subirlo al fabricante. Los archivos se generaron con la configuración por defecto de KiCad 9.
