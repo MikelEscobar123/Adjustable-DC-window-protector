@@ -1,0 +1,28 @@
+# OrCAD Capture / PSpice
+*.DSNlck
+*.opjlck
+*.DBK
+*.dat
+*.out
+*.out.*
+*.bak
+*.mrk
+*.1OP
+*.mif
+*.prb
+*.log
+**/PSpiceFiles/**/*.sim.bak
+
+# KiCad
+*-backups/
+fp-info-cache
+*.kicad_prl
+*.lck
+_autosave-*
+\#auto_saved_files#
+*-cache.lib
+
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
