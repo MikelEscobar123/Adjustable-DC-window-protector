@@ -1,5 +1,7 @@
 # Protector ajustable de ventana para alimentación DC
 
+[![Licencia: CC BY 4.0](https://img.shields.io/badge/Licencia-CC%20BY%204.0-lightgrey.svg)](LICENSE)
+
 > *Adjustable DC window protector — under/over-voltage cut-off based on an LM324 window comparator, a Zener reference and an IRF540N low-side MOSFET switch.*
 
 Circuito de protección para sistemas alimentados en corriente continua que **desconecta la carga cuando la tensión de alimentación sale de una ventana de trabajo** definida por un umbral mínimo (subtensión) y uno máximo (sobretensión). Está pensado, por ejemplo, para proteger cargas alimentadas desde una batería de 12 V frente a descargas profundas y sobretensiones de carga.
@@ -20,6 +22,7 @@ Circuito de protección para sistemas alimentados en corriente continua que **de
 - [Estado del proyecto y problemas conocidos](#estado-del-proyecto-y-problemas-conocidos)
 - [Limitaciones y mejoras propuestas](#limitaciones-y-mejoras-propuestas)
 - [Estructura del repositorio](#estructura-del-repositorio)
+- [Licencia](#licencia)
 
 ## Características
 
@@ -133,6 +136,9 @@ Además del circuito simulado, el prototipo incluye tres LED de señalización: 
 
 ### PCB
 
+> [!NOTE]
+> **El diseño en KiCad está en proceso y no es el diseño final.** La revisión 1 de la PCB es un primer prototipo: tiene un error conocido (ver [problemas conocidos](#estado-del-proyecto-y-problemas-conocidos)) y no incluye todavía los LED de señalización. Los archivos de `hardware/` pueden cambiar en próximas revisiones.
+
 Placa de 2 capas de 64,9 × 45,1 mm y 1,6 mm de espesor, diseñada en KiCad 9 con componentes de inserción. Incluye bornas para la entrada (J1) y la carga (J2) y trimmers para el ajuste de los umbrales. Los LED de señalización no están incluidos en esta revisión.
 
 <p align="center">
@@ -159,7 +165,7 @@ Se necesita una fuente de laboratorio regulable y una carga de prueba (o un pol�
 - [x] Simulación en PSpice
 - [x] Prototipo funcional en protoboard
 - [x] Diseño y fabricación de la PCB (revisión 1)
-- [ ] Corrección de la PCB (revisión 2)
+- [ ] Corrección de la PCB (revisión 2) — *diseño en KiCad en proceso*
 - [ ] Montaje y validación de la PCB
 
 > [!CAUTION]
@@ -197,6 +203,14 @@ Se necesita una fuente de laboratorio regulable y una carga de prueba (o un pol�
 
 - [OrCAD Capture / PSpice](https://www.cadence.com/en_US/home/tools/pcb-design-and-analysis/orcad.html) 25.1: captura del esquema y simulación.
 - [KiCad](https://www.kicad.org/) 9.0: esquemático, diseño de la PCB y generación de Gerber.
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia [Creative Commons Atribución 4.0 Internacional (CC BY 4.0)](LICENSE). Puedes copiarlo, modificarlo y usarlo con cualquier fin, incluso comercial, **siempre que menciones a los autores originales**, enlaces la licencia e indiques si has hecho cambios.
+
+Forma de citarlo:
+
+> Mikel Escobar y colaboradores, *Protector ajustable de ventana para alimentación DC*, 2026. https://github.com/MikelEscobar123/Adjustable-DC-window-protector — CC BY 4.0.
 
 ---
 
