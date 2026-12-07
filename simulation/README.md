@@ -12,6 +12,9 @@ Proyecto de simulación del protector de ventana, creado con OrCAD Capture y PSp
 | `pspice/proyectoprotectorbaterias-PSpiceFiles/SCHEMATIC1/sim1.sim` | Perfil de simulación `sim1` |
 | `pspice/proyectoprotectorbaterias-PSpiceFiles/SCHEMATIC1/sim1/sim1.cir` | Archivo de entrada de PSpice generado a partir del perfil |
 
+> [!IMPORTANT]
+> Los valores de R1–R4 se han actualizado en el netlist (`SCHEMATIC1.net`) para una ventana centrada en 9 V: R1 = 5,1 kΩ, R2 = 8,2 kΩ, R3 = R4 = 10 kΩ. El esquema de Capture (`.DSN`) conserva todavía los valores anteriores (47 kΩ, 47 kΩ, 91 kΩ, 47 kΩ); al simular desde Capture el netlist se regenera, así que hay que cambiar antes esos cuatro valores en el esquema.
+
 Los nombres de los archivos se mantienen tal y como los generó OrCAD, ya que el `.opj` hace referencia a ellos por su nombre.
 
 ## Perfil de simulación `sim1`

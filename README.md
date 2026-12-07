@@ -4,7 +4,7 @@
 
 > *Adjustable DC window protector — under/over-voltage cut-off based on an LM324 window comparator, a Zener reference and an IRF540N low-side MOSFET switch.*
 
-Circuito de protección para sistemas alimentados en corriente continua que **desconecta la carga cuando la tensión de alimentación sale de una ventana de trabajo** definida por un umbral mínimo (subtensión) y uno máximo (sobretensión). Está pensado, por ejemplo, para proteger cargas alimentadas desde una batería de 12 V frente a descargas profundas y sobretensiones de carga.
+Circuito de protección para sistemas alimentados en corriente continua que **desconecta la carga cuando la tensión de alimentación sale de una ventana de trabajo** definida por un umbral mínimo (subtensión) y uno máximo (sobretensión). Con los valores actuales la ventana está centrada en torno a **9 V** (por ejemplo, una batería o pila de 9 V), y los umbrales se pueden desplazar cambiando las resistencias de los divisores o ajustando los trimmers.
 
 <p align="center">
   <img src="docs/img/esquema.png" alt="Esquema eléctrico del protector de ventana" width="90%">
@@ -28,13 +28,13 @@ Circuito de protección para sistemas alimentados en corriente continua que **de
 
 | Parámetro | Valor |
 | :--- | :--- |
-| Umbral de subtensión (valores de simulación) | ≈ 10,0 V |
-| Umbral de sobretensión (valores de simulación) | ≈ 14,7 V |
+| Umbral de subtensión (valores de simulación) | ≈ 8,1 V |
+| Umbral de sobretensión (valores de simulación) | ≈ 10,0 V |
 | Ajuste de umbrales (PCB) | Independiente, mediante dos trimmers (RV1 y RV2) |
 | Referencia de tensión | Diodo Zener de 5,1 V |
 | Comparador | LM324 (2 de sus 4 amplificadores) |
 | Elemento de corte | MOSFET de canal N IRF540N, conmutación en el lado bajo |
-| Consumo propio | Del orden de 9 mA a 12 V, dominado por la polarización del Zener |
+| Consumo propio | Del orden de 5 mA a 9 V, dominado por la polarización del Zener |
 | Señalización (prototipo de protoboard) | LED de estado correcto, LED de subtensión y LED de sobretensión |
 
 ## Principio de funcionamiento
@@ -48,7 +48,7 @@ El circuito se divide en cuatro bloques:
 | Detector de sobretensión | R3, R4, U2B | Compara `Vref` con otra fracción de la entrada; su salida pasa a nivel bajo si `Vin > Vmax` |
 | Lógica y corte | D2, D3, Rpu, Rpd, Rg, M1 | Función AND cableada sobre la puerta del MOSFET, que conecta o desconecta la carga |
 
-**Detector de subtensión (U2A).** El divisor R1/R2 lleva `Vin/2` a la entrada no inversora y `Vref` a la inversora. Mientras `Vin/2 > Vref` la salida está a nivel alto; cuando la tensión cae por debajo del umbral, la salida pasa a nivel bajo.
+**Detector de subtensión (U2A).** El divisor R1/R2 lleva `Vin·R2/(R1+R2)` a la entrada no inversora y `Vref` a la inversora. Mientras esa fracción sea mayor que `Vref` la salida está a nivel alto; cuando la tensión cae por debajo del umbral, la salida pasa a nivel bajo.
 
 **Detector de sobretensión (U2B).** Las entradas están intercambiadas: `Vref` en la no inversora y la fracción `Vin·R4/(R3+R4)` en la inversora. La salida está a nivel alto mientras la entrada sea inferior al umbral máximo y pasa a nivel bajo al superarlo.
 
@@ -69,12 +69,14 @@ Vmin = Vref · (1 + R1/R2)
 Vmax = Vref · (1 + R3/R4)
 ```
 
-Con los valores de la simulación (`Vref = 5,02 V`, R1 = R2 = 47 kΩ, R3 = 91 kΩ, R4 = 47 kΩ):
+Con los valores de la simulación (`Vref = 5,02 V`, R1 = 5,1 kΩ, R2 = 8,2 kΩ, R3 = R4 = 10 kΩ), elegidos entre valores comerciales sin asociar resistencias en serie ni en paralelo:
 
 ```
-Vmin = 5,02 · (1 + 47/47) ≈ 10,0 V
-Vmax = 5,02 · (1 + 91/47) ≈ 14,7 V
+Vmin = 5,02 · (1 + 5,1/8,2) ≈ 8,14 V
+Vmax = 5,02 · (1 + 10/10)  ≈ 10,04 V
 ```
+
+La ventana queda centrada en ≈ 9 V (±1 V). En versiones anteriores se usaron R1 = R2 = 47 kΩ, R3 = 91 kΩ y R4 = 47 kΩ, que daban una ventana de ≈ 10,0–14,7 V para baterías de 12 V.
 
 En la PCB, R2 y R4 se sustituyen por los trimmers RV1 y RV2, montados como resistencias variables. Para obtener un umbral concreto basta con despejar la resistencia inferior del divisor:
 
@@ -83,7 +85,7 @@ RV1 = R1 · Vref / (Vmin − Vref)
 RV2 = R3 · Vref / (Vmax − Vref)
 ```
 
-Por ejemplo, con R1 = 47 kΩ, un umbral de subtensión de 11 V requiere RV1 ≈ 39 kΩ.
+Por ejemplo, con R1 = 5,1 kΩ, un umbral de subtensión de 7,5 V requiere RV1 ≈ 10 kΩ.
 
 ## Simulación
 
@@ -93,9 +95,9 @@ El circuito se ha simulado en OrCAD Capture / PSpice con un análisis transitori
   <img src="docs/img/simulacion-transitoria.png" alt="Simulación transitoria: tensión de alimentación y tensión en el drenador del MOSFET" width="100%">
 </p>
 
-En azul, la tensión de alimentación `V(VCC)`. En rojo, la tensión en el drenador del MOSFET `V(M1:D)`, que es igual a `VCC` cuando la carga está desconectada y ≈ 0 V cuando está conectada. La carga se conecta al superar ≈ 10,1 V, se desconecta al superar ≈ 14,9 V y vuelve a conectarse y desconectarse en los mismos puntos en la rampa descendente. La pequeña diferencia respecto a los valores teóricos se debe a que la tensión del Zener aumenta ligeramente con la corriente.
+En azul, la tensión de alimentación `V(VCC)`. En rojo, la tensión en el drenador del MOSFET `V(M1:D)`, que es igual a `VCC` cuando la carga está desconectada y ≈ 0 V cuando está conectada. La carga se conecta al superar ≈ 8,15 V, se desconecta al superar ≈ 10,09 V y vuelve a conectarse y desconectarse en los mismos puntos en la rampa descendente. La pequeña diferencia respecto a los valores teóricos se debe a que la tensión del Zener aumenta ligeramente con la corriente.
 
-Punto de trabajo con `Vin = 8 V` (subtensión): U2A a nivel bajo (6 mV), puerta del MOSFET a 0,6 V y carga desconectada.
+Punto de trabajo con `Vin = 8 V` (subtensión): U2A a nivel bajo, puerta del MOSFET a ≈ 0,6 V y carga desconectada. *La captura del esquema corresponde a los valores de resistencias anteriores; con los actuales 8 V sigue estando por debajo de `Vmin`, por lo que el estado es el mismo.*
 
 <p align="center">
   <img src="docs/img/esquema-punto-de-trabajo.png" alt="Punto de trabajo con 8 V de entrada" width="90%">
@@ -110,10 +112,10 @@ Los archivos de la simulación y las instrucciones para reproducirla están en [
 | U2A, U2B | U1 | LM324 | DIP-14 | Comparadores de ventana |
 | D1 | D1 | Zener 5,1 V (1N751 en simulación; huella 1N47xxA, p. ej. 1N4733A, en la PCB) | DO-35 / DO-41 | Referencia de tensión |
 | Rz | Rz1 | 1 kΩ | Axial | Polarización del Zener |
-| R1 | R1 | 47 kΩ | Axial | Divisor de subtensión (superior) |
-| R2 | RV1 | 47 kΩ / trimmer | Axial / RD901F | Divisor de subtensión (inferior, ajuste) |
-| R3 | R3 | 91 kΩ | Axial | Divisor de sobretensión (superior) |
-| R4 | RV2 | 47 kΩ / trimmer | Axial / RD901F | Divisor de sobretensión (inferior, ajuste) |
+| R1 | R1 | 5,1 kΩ | Axial | Divisor de subtensión (superior) |
+| R2 | RV1 | 8,2 kΩ / trimmer | Axial / RD901F | Divisor de subtensión (inferior, ajuste) |
+| R3 | R3 | 10 kΩ | Axial | Divisor de sobretensión (superior) |
+| R4 | RV2 | 10 kΩ / trimmer | Axial / RD901F | Divisor de sobretensión (inferior, ajuste) |
 | D2, D3 | D3, D2 | 1N4148 | DO-35 | AND cableada de las salidas |
 | Rpu | Rpu1 | 10 kΩ | Axial | Pull-up de puerta |
 | Rpd | Rpd1 | 100 kΩ | Axial | Pull-down de puerta |
