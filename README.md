@@ -174,11 +174,13 @@ Primera placa, diseñada en KiCad 9 y fabricada. No incluía los LED de señaliz
 
 ### Simulación
 
-Misma simulación que en la fase 1, con los valores nuevos. La carga se conecta al superar ≈ 8,15 V y se desconecta al superar ≈ 10,09 V, en los mismos puntos en la rampa descendente.
+Simulación transitoria en PSpice con el esquema de Capture actualizado a los valores de la fase 2. La rampa de alimentación se adapta a la nueva ventana: 6 V → 8 V → 12,5 V → 16 V → 12,5 V en los instantes 0, 5, 10, 15 y 20 s.
 
 <p align="center">
-  <img src="docs/img/fase2-simulacion-9v.png" alt="Simulación transitoria de la fase 2: ventana de 8,1 a 10 V" width="100%">
+  <img src="docs/img/fase2-simulacion-9v.png" alt="Simulación transitoria de la fase 2 en PSpice: ventana de 8,1 a 10 V" width="100%">
 </p>
+
+En verde, la tensión de alimentación `V(VCC)`; en rojo, la tensión en el drenador del MOSFET `V(M1:D)`. Por debajo de la ventana la carga está desconectada (`V(M1:D) = VCC`). La carga se conecta a los 5,17 s, cuando `VCC` alcanza ≈ 8,15 V, y se desconecta a los 7,32 s, al superar ≈ 10,09 V; a partir de ahí permanece desconectada, ya que la rampa no vuelve a bajar de 12,5 V. Los valores coinciden con los teóricos (8,14 V y 10,04 V) con la misma pequeña desviación debida al Zener que en la fase 1.
 
 ### PCB revisión 2
 
@@ -240,7 +242,7 @@ Se necesita una fuente de laboratorio regulable y una carga de prueba (o un pol�
 
 **Fase 2 — Diseño final**
 
-- [x] Rediseño de la ventana para 9 V y simulación
+- [x] Rediseño de la ventana para 9 V y simulación en PSpice
 - [x] Corrección de la referencia del Zener
 - [x] LED de señalización en la PCB
 - [x] PCB revisión 2: ERC, DRC y paridad sin errores; Gerber generados
@@ -253,7 +255,6 @@ Se necesita una fuente de laboratorio regulable y una carga de prueba (o un pol�
 - **Amplificadores sin usar.** Las secciones C y D del LM324 tienen las entradas al aire. Es recomendable configurarlas como seguidores con la entrada no inversora a un potencial fijo.
 - **LED de estado correcto.** La PCB solo indica los fallos; se podría añadir el LED de estado correcto del prototipo.
 - **Protección de entrada.** Añadir protección frente a inversión de polaridad y transitorios (por ejemplo, un diodo TVS) y un condensador de desacoplo junto al LM324.
-- **Esquema de OrCAD.** El netlist de simulación tiene los valores de la fase 2, pero el esquema de Capture (`.DSN`) conserva los de la fase 1 (ver [`simulation/`](simulation/)).
 
 ## Estructura del repositorio
 
