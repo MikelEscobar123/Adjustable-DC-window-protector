@@ -5,12 +5,12 @@
       "Application": "Pcbnew",
       "Version": "9.0.6"
     },
-    "CreationDate": "2026-11-16T20:23:03+01:00"
+    "CreationDate": "2026-12-07T01:26:37+01:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "adjustable-dc-window-protector",
-      "GUID": "5043425f-696e-4746-956e-746f312e6b69",
+      "GUID": "61646a75-7374-4616-926c-652d64632d77",
       "Revision": "rev?"
     },
     "Size": {

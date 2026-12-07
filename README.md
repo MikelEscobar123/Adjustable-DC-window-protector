@@ -30,16 +30,16 @@ Circuito de protección para sistemas alimentados en corriente continua que **de
 | :--- | :--- |
 | Umbral de subtensión (valores de simulación) | ≈ 8,1 V |
 | Umbral de sobretensión (valores de simulación) | ≈ 10,0 V |
-| Ajuste de umbrales (PCB) | Independiente, mediante dos trimmers (RV1 y RV2) |
+| Ajuste de umbrales (PCB) | Independiente, mediante dos trimmers de 20 kΩ (RV1 y RV2) |
 | Referencia de tensión | Diodo Zener de 5,1 V |
 | Comparador | LM324 (2 de sus 4 amplificadores) |
 | Elemento de corte | MOSFET de canal N IRF540N, conmutación en el lado bajo |
-| Consumo propio | Del orden de 5 mA a 9 V, dominado por la polarización del Zener |
-| Señalización (prototipo de protoboard) | LED de estado correcto, LED de subtensión y LED de sobretensión |
+| Consumo propio | Del orden de 5 mA a 9 V, dominado por la polarización del Zener (más 3–6 mA del LED que esté encendido en caso de fallo) |
+| Señalización | PCB (rev. 2): LED amarillo de subtensión y LED rojo de sobretensión. Prototipo de protoboard: además, LED de estado correcto |
 
 ## Principio de funcionamiento
 
-El circuito se divide en cuatro bloques:
+El circuito se divide en cinco bloques:
 
 | Bloque | Componentes | Función |
 | :--- | :--- | :--- |
@@ -47,12 +47,15 @@ El circuito se divide en cuatro bloques:
 | Detector de subtensión | R1, R2, U2A | Compara una fracción de la entrada con `Vref`; su salida pasa a nivel bajo si `Vin < Vmin` |
 | Detector de sobretensión | R3, R4, U2B | Compara `Vref` con otra fracción de la entrada; su salida pasa a nivel bajo si `Vin > Vmax` |
 | Lógica y corte | D2, D3, Rpu, Rpd, Rg, M1 | Función AND cableada sobre la puerta del MOSFET, que conecta o desconecta la carga |
+| Señalización | R5, D4, R6, D5 | LED que se encienden cuando el comparador correspondiente detecta un fallo |
 
 **Detector de subtensión (U2A).** El divisor R1/R2 lleva `Vin·R2/(R1+R2)` a la entrada no inversora y `Vref` a la inversora. Mientras esa fracción sea mayor que `Vref` la salida está a nivel alto; cuando la tensión cae por debajo del umbral, la salida pasa a nivel bajo.
 
 **Detector de sobretensión (U2B).** Las entradas están intercambiadas: `Vref` en la no inversora y la fracción `Vin·R4/(R3+R4)` en la inversora. La salida está a nivel alto mientras la entrada sea inferior al umbral máximo y pasa a nivel bajo al superarlo.
 
 **Lógica de corte.** Las salidas de ambos comparadores se conectan a la puerta del MOSFET a través de los diodos D2 y D3, con el cátodo hacia el operacional. Dentro de la ventana, ambas salidas están a nivel alto, los diodos quedan en inverso y Rpu fija la puerta en `Vin·Rpd/(Rpu+Rpd) ≈ 0,91·Vin`, lo que satura el MOSFET y alimenta la carga. Si cualquiera de los dos comparadores pasa a nivel bajo, su diodo conduce y lleva la puerta a ≈ 0,6 V, por debajo de la tensión umbral del IRF540N (2–4 V), y la carga queda desconectada. Rg limita la corriente de carga y descarga de la puerta y Rpd garantiza el corte si la puerta queda flotante.
+
+**Señalización.** Cada LED va en serie con una resistencia de 2 kΩ desde `VCC` hasta la salida de su comparador: D4 (amarillo) en la salida de U2A y D5 (rojo) en la de U2B. Mientras la salida está a nivel alto (≈ `VCC` − 1,5 V) la tensión no basta para encender el LED; cuando el comparador detecta un fallo y su salida pasa a nivel bajo, el LED se enciende con 3–6 mA. Simulado en PSpice, la corriente de los LED no afecta al corte: la puerta del MOSFET sigue en ≈ 0,6 V durante el fallo.
 
 | Tensión de entrada | U2A (subtensión) | U2B (sobretensión) | Puerta M1 | Carga |
 | :--- | :---: | :---: | :---: | :---: |
@@ -78,7 +81,7 @@ Vmax = 5,02 · (1 + 10/10)  ≈ 10,04 V
 
 La ventana queda centrada en ≈ 9 V (±1 V). En versiones anteriores se usaron R1 = R2 = 47 kΩ, R3 = 91 kΩ y R4 = 47 kΩ, que daban una ventana de ≈ 10,0–14,7 V para baterías de 12 V.
 
-En la PCB, R2 y R4 se sustituyen por los trimmers RV1 y RV2, montados como resistencias variables. Para obtener un umbral concreto basta con despejar la resistencia inferior del divisor:
+En la PCB, R2 y R4 se sustituyen por los trimmers RV1 y RV2 (20 kΩ), montados como resistencias variables. Con 20 kΩ, el umbral mínimo se puede bajar hasta ≈ 6,3 V y el máximo hasta ≈ 7,5 V. Para obtener un umbral concreto basta con despejar la resistencia inferior del divisor:
 
 ```
 RV1 = R1 · Vref / (Vmin − Vref)
@@ -110,20 +113,23 @@ Los archivos de la simulación y las instrucciones para reproducirla están en [
 | Ref. simulación | Ref. PCB | Valor | Encapsulado | Función |
 | :--- | :--- | :--- | :--- | :--- |
 | U2A, U2B | U1 | LM324 | DIP-14 | Comparadores de ventana |
-| D1 | D1 | Zener 5,1 V (1N751 en simulación; huella 1N47xxA, p. ej. 1N4733A, en la PCB) | DO-35 / DO-41 | Referencia de tensión |
+| D1 | D1 | Zener 5,1 V (1N751 en simulación; 1N4733A en la PCB) | DO-35 / DO-41 | Referencia de tensión |
 | Rz | Rz1 | 1 kΩ | Axial | Polarización del Zener |
 | R1 | R1 | 5,1 kΩ | Axial | Divisor de subtensión (superior) |
-| R2 | RV1 | 8,2 kΩ / trimmer | Axial / RD901F | Divisor de subtensión (inferior, ajuste) |
+| R2 | RV1 | 8,2 kΩ / trimmer 20 kΩ | Axial / Bourns 3296W | Divisor de subtensión (inferior, ajuste) |
 | R3 | R3 | 10 kΩ | Axial | Divisor de sobretensión (superior) |
-| R4 | RV2 | 10 kΩ / trimmer | Axial / RD901F | Divisor de sobretensión (inferior, ajuste) |
+| R4 | RV2 | 10 kΩ / trimmer 20 kΩ | Axial / Bourns 3296W | Divisor de sobretensión (inferior, ajuste) |
 | D2, D3 | D3, D2 | 1N4148 | DO-35 | AND cableada de las salidas |
 | Rpu | Rpu1 | 10 kΩ | Axial | Pull-up de puerta |
 | Rpd | Rpd1 | 100 kΩ | Axial | Pull-down de puerta |
 | Rg | Rg1 | 100 Ω | Axial | Resistencia de puerta |
 | M1 | Q1 | IRF540N | TO-220 | Interruptor de la carga |
+| — | D4 | LED amarillo 5 mm | THT Ø5 mm | Indicador de subtensión |
+| — | D5 | LED rojo 5 mm | THT Ø5 mm | Indicador de sobretensión |
+| — | R5, R6 | 2 kΩ | Axial | Limitación de corriente de los LED |
 | — | J1, J2 | Borna 2 polos, paso 5 mm | — | Entrada de alimentación y salida a la carga |
 
-La BOM exportada desde KiCad está en [`hardware/bom-kicad.csv`](hardware/bom-kicad.csv). El esquemático de KiCad no especifica los valores de las resistencias ni de los trimmers; los valores de esta tabla son los de la simulación.
+La BOM exportada desde KiCad está en [`hardware/bom-kicad.csv`](hardware/bom-kicad.csv).
 
 ## Implementación
 
@@ -139,13 +145,13 @@ Además del circuito simulado, el prototipo incluye tres LED de señalización: 
 ### PCB
 
 > [!NOTE]
-> **El diseño en KiCad está en proceso y no es el diseño final.** La revisión 1 de la PCB es un primer prototipo: tiene un error conocido (ver [problemas conocidos](#estado-del-proyecto-y-problemas-conocidos)) y no incluye todavía los LED de señalización. Los archivos de `hardware/` pueden cambiar en próximas revisiones.
+> **Los archivos de `hardware/` corresponden a la revisión 2, que todavía no se ha fabricado ni probado.** Esta revisión corrige el error de la revisión 1 (ver [problemas conocidos](#estado-del-proyecto-y-problemas-conocidos)) y añade los LED de subtensión y sobretensión. La foto de la placa fabricada corresponde a la revisión 1.
 
-Placa de 2 capas de 64,9 × 45,1 mm y 1,6 mm de espesor, diseñada en KiCad 9 con componentes de inserción. Incluye bornas para la entrada (J1) y la carga (J2) y trimmers para el ajuste de los umbrales. Los LED de señalización no están incluidos en esta revisión.
+Placa de 2 capas de 64,9 × 45,1 mm y 1,6 mm de espesor, diseñada en KiCad 9 con componentes de inserción. Incluye bornas para la entrada (J1) y la carga (J2), trimmers para el ajuste de los umbrales y, desde la revisión 2, los LED de subtensión (D4, amarillo) y sobretensión (D5, rojo), con su función serigrafiada en la placa.
 
 <p align="center">
-  <img src="docs/img/pcb-render.png" alt="Render 3D de la PCB" width="48%">
-  <img src="docs/img/pcb-fabricada.jpg" alt="PCB fabricada, sin montar" width="48%">
+  <img src="docs/img/pcb-render.png" alt="Render 3D de la PCB, revisión 2" width="48%">
+  <img src="docs/img/pcb-fabricada.jpg" alt="PCB fabricada (revisión 1), sin montar" width="48%">
 </p>
 
 El diseño en KiCad y los Gerber de fabricación están en [`hardware/`](hardware/).
@@ -154,8 +160,8 @@ El diseño en KiCad y los Gerber de fabricación están en [`hardware/`](hardwar
 
 Se necesita una fuente de laboratorio regulable y una carga de prueba (o un polímetro) en la salida J2.
 
-1. Ajustar la fuente a la **tensión mínima** deseada y girar RV1 hasta el punto exacto en que la carga se desconecta (en el prototipo, se apaga el LED de estado correcto y se enciende el amarillo).
-2. Ajustar la fuente a la **tensión máxima** deseada y girar RV2 hasta el punto en que la carga se desconecta (en el prototipo, se enciende el LED rojo).
+1. Ajustar la fuente a la **tensión mínima** deseada y girar RV1 hasta el punto exacto en que la carga se desconecta y se enciende el LED amarillo (D4).
+2. Ajustar la fuente a la **tensión máxima** deseada y girar RV2 hasta el punto en que la carga se desconecta y se enciende el LED rojo (D5).
 3. Recorrer la franja intermedia y comprobar que la carga permanece conectada en todo el rango.
 
 > [!WARNING]
@@ -167,22 +173,23 @@ Se necesita una fuente de laboratorio regulable y una carga de prueba (o un pol�
 - [x] Simulación en PSpice
 - [x] Prototipo funcional en protoboard
 - [x] Diseño y fabricación de la PCB (revisión 1)
-- [ ] Corrección de la PCB (revisión 2) — *diseño en KiCad en proceso*
+- [x] Diseño de la PCB revisión 2: corrección de la referencia del Zener y LED de señalización
+- [ ] Fabricación de la revisión 2
 - [ ] Montaje y validación de la PCB
 
 > [!CAUTION]
-> **Error en la PCB revisión 1: la referencia del Zener está unida a GND.** En el esquemático de KiCad, el nodo de referencia (pin 2 de Rz1, cátodo de D1 y pines 2 y 5 del LM324) está conectado a la red GND en lugar de formar una red propia. Como consecuencia:
+> **Error en la PCB revisión 1 (corregido en la revisión 2): la referencia del Zener está unida a GND.** En el esquemático de KiCad, el nodo de referencia (pin 2 de Rz1, cátodo de D1 y pines 2 y 5 del LM324) está conectado a la red GND en lugar de formar una red propia. Como consecuencia:
 >
 > - El ánodo y el cátodo de D1 están cortocircuitados y Rz1 queda conectada directamente entre VCC y GND (disipa `VCC²/1 kΩ`, ≈ 0,26 W a 16 V, por encima de lo que admite una resistencia de 1/4 W).
 > - La entrada no inversora de U1B queda a 0 V, su salida está siempre a nivel bajo y **el MOSFET no llega a conducir nunca**.
 >
-> **Corrección en el esquemático:** crear una red `VREF` que una el pin 2 de Rz1, el cátodo de D1 y los pines 2 y 5 de U1, y dejar el ánodo de D1 en GND. **En la placa ya fabricada:** como GND está rutada con pistas, sin plano de masa, se pueden cortar las pistas que unen esos pads a GND y puentear el nodo de referencia con un cable.
+> **Corrección (aplicada en la revisión 2):** red `VREF` propia que une el pin 2 de Rz1, el cátodo de D1 y los pines 2 y 5 de U1, con el ánodo de D1 en GND. **En la placa de la revisión 1 ya fabricada:** como GND está rutada con pistas, sin plano de masa, se pueden cortar las pistas que unen esos pads a GND y puentear el nodo de referencia con un cable.
 
 ## Limitaciones y mejoras propuestas
 
 - **Sin histéresis.** Cerca de los umbrales, el ruido o la caída de tensión que provoca la propia carga pueden hacer que la salida oscile. Se puede solucionar añadiendo una resistencia de realimentación positiva en cada comparador.
 - **Amplificadores sin usar.** Las secciones C y D del LM324 tienen las entradas al aire. Es recomendable configurarlas como seguidores con la entrada no inversora a un potencial fijo.
-- **Indicadores en la PCB.** Añadir a la PCB los LED de señalización del prototipo.
+- **LED de estado correcto.** La PCB solo indica los fallos; se podría añadir el LED de estado correcto del prototipo.
 - **Protección de entrada.** Añadir protección frente a inversión de polaridad y transitorios (por ejemplo, un diodo TVS) y un condensador de desacoplo junto al LM324.
 
 ## Estructura del repositorio
