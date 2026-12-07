@@ -251,10 +251,34 @@ Se necesita una fuente de laboratorio regulable y una carga de prueba (o un pol�
 
 ## Limitaciones y mejoras propuestas
 
-- **Sin histéresis.** Cerca de los umbrales, el ruido o la caída de tensión que provoca la propia carga pueden hacer que la salida oscile. Se puede solucionar añadiendo una resistencia de realimentación positiva en cada comparador.
-- **Amplificadores sin usar.** Las secciones C y D del LM324 tienen las entradas al aire. Es recomendable configurarlas como seguidores con la entrada no inversora a un potencial fijo.
-- **LED de estado correcto.** La PCB solo indica los fallos; se podría añadir el LED de estado correcto del prototipo.
-- **Protección de entrada.** Añadir protección frente a inversión de polaridad y transitorios (por ejemplo, un diodo TVS) y un condensador de desacoplo junto al LM324.
+Mejoras identificadas para una posible revisión 3, ordenadas por prioridad dentro de cada apartado.
+
+### Circuito
+
+1. **Histéresis en los comparadores.** Sin histéresis, cuando la tensión está justo en un umbral, el ruido o la caída de tensión que provoca la propia carga al conectarse pueden hacer que la salida conmute repetidamente. Se soluciona con una resistencia de realimentación positiva en cada comparador (de la salida a la entrada no inversora, del orden de 100 kΩ – 1 MΩ), que separa los puntos de conexión y desconexión unos cientos de mV. Es la mejora más importante y puede validarse primero en PSpice.
+2. **Reducción del consumo propio.** Con ≈ 5 mA de consumo, una pila de 9 V de unos 500 mAh se descargaría en unas 100 h solo por el protector. La mayor parte se debe a la polarización del Zener con 1 kΩ. Propuestas:
+   - Sustituir el Zener por una referencia de bajo consumo (TL431, LM385), que funciona con decenas de µA.
+   - Aumentar el valor de los divisores (por ejemplo, a 100 kΩ).
+   - Sustituir el LM324 por un comparador de bajo consumo (LM393, TLV3702), diseñado específicamente para esta función.
+3. **MOSFET de nivel lógico.** El IRF540N está especificado con 10 V de puerta y, con una batería de 9 V, recibe ≈ 8 V o menos. Con la carga de 100 Ω funciona, pero con cargas mayores su resistencia en conducción aumentaría y se calentaría. Un MOSFET de nivel lógico en el mismo encapsulado TO-220 (IRLZ44N, IRLB8721) conduce plenamente con 4–5 V.
+4. **Protección y robustez.**
+   - Condensador de desacoplo de 100 nF junto a la alimentación del LM324.
+   - Protección frente a inversión de polaridad (diodo en serie o, con menos pérdidas, un MOSFET de canal P) y frente a transitorios (diodo TVS).
+   - Secciones C y D del LM324, que no se usan, configuradas como seguidores con la entrada no inversora a un potencial fijo, para evitar oscilaciones y consumo innecesario.
+5. **LED de estado correcto.** La PCB solo indica los fallos; añadir el LED verde del prototipo permitiría ver a simple vista que la placa está alimentada y la carga conectada.
+
+### PCB
+
+- **Plano de masa** en la cara inferior en lugar de rutar GND con pistas: reduce el ruido y hace más difícil repetir un error de conexión como el de la referencia del Zener.
+- **Agujeros de montaje y puntos de prueba** (VCC, GND, VREF y las salidas de los comparadores) para facilitar la fijación de la placa y las medidas durante la calibración.
+- **Pistas más anchas en el camino de la carga** (J2, Q1 y GND) si se van a manejar corrientes superiores a unos cientos de mA.
+
+### Documentación y repositorio
+
+- **Validación experimental de la revisión 2:** fotos de la placa montada y una tabla con los umbrales medidos frente a los simulados.
+- **Release en GitHub** con los Gerber comprimidos en un `.zip`, listos para enviar al fabricante.
+- **Verificación automática con GitHub Actions:** ejecutar el ERC y el DRC de KiCad (`kicad-cli`) en cada cambio para detectar errores de diseño antes de fabricar.
+- **Versión del README en inglés**, para ampliar el alcance del proyecto.
 
 ## Estructura del repositorio
 
