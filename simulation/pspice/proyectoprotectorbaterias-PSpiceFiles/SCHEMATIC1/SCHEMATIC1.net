@@ -1,7 +1,7 @@
 * source SIMULACIONPROYECTO
 R_Rz         N01885 VCC  1k TC=0,0 
-R_R1         N01622 VCC  47k TC=0,0 
-R_R2         0 N01622  47k TC=0,0 
+R_R1         N01622 VCC  5.1k TC=0,0 
+R_R2         0 N01622  8.2k TC=0,0 
 R_Rpd         0 N01477  100k TC=0,0 
 X_U2A         N01622 N01885 VCC 0 N01473 LM324
 D_D1         0 N01885 D1N751 
@@ -10,8 +10,8 @@ V_Vbat         VCC 0
 +PWL 0 8 5 12.5 10 16 15 12.5 20 8 
 R_RL         N01542 VCC  100 TC=0,0 
 X_U2B         N01885 N03959 VCC 0 N03379 LM324
-R_R3         N03959 VCC  91k TC=0,0 
-R_R4         0 N03959  47k TC=0,0 
+R_R3         N03959 VCC  10k TC=0,0 
+R_R4         0 N03959  10k TC=0,0 
 D_D2         N01477 N03379 D1N4148_1 
 D_D3         N01477 N01473 D1N4148_1 
 R_Rpu         N01477 VCC  10k TC=0,0 
