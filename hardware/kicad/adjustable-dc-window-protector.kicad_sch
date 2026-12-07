@@ -3599,12 +3599,12 @@
 			)
 		)
 		(property "Value" "20k"
-			(at 120.65 43.688 0)
+			(at 99.06 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical"
