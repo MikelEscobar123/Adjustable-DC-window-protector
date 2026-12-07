@@ -3,7 +3,7 @@
 Diseño de la PCB del protector de ventana, realizado con KiCad 9.0.
 
 > [!NOTE]
-> **Diseño en proceso.** Esta es la revisión 1 de la PCB y no es el diseño final: tiene un error conocido (ver más abajo) y todavía no incluye los LED de señalización del prototipo. Los archivos de esta carpeta cambiarán en próximas revisiones.
+> **Revisión 2, pendiente de fabricar y probar.** Corrige el error de la revisión 1 (ver más abajo) y añade los LED de subtensión (D4, amarillo) y sobretensión (D5, rojo) con sus resistencias de 2 kΩ (R5, R6). El ERC, el DRC y la comprobación de paridad entre esquemático y PCB pasan sin errores.
 
 ## Contenido
 
@@ -25,10 +25,12 @@ Diseño de la PCB del protector de ventana, realizado con KiCad 9.0.
 | Tecnología | Inserción (THT) |
 | Conectores | J1: entrada de alimentación (VCC, GND) · J2: carga (VCC, drenador de Q1) |
 
-## Revisión 1: problema conocido
+## Cambios de la revisión 2
 
-El esquemático une el nodo de referencia del Zener a GND, por lo que el circuito no funciona tal y como está fabricado. El ERC y el DRC de KiCad no detectan el error porque, eléctricamente, todas las conexiones son válidas. La descripción completa y la corrección están en el [README principal](../README.md#estado-del-proyecto-y-problemas-conocidos).
+- **Referencia del Zener corregida.** En la revisión 1 el esquemático unía el nodo de referencia del Zener a GND, por lo que el circuito no funcionaba tal y como se fabricó (el ERC y el DRC no lo detectan porque eléctricamente las conexiones son válidas). Ahora existe una red `VREF` propia (Rz1 pin 2, cátodo de D1, U1 pines 2 y 5) y se han rehecho las pistas de GND afectadas. Detalles en el [README principal](../README.md#estado-del-proyecto-y-problemas-conocidos).
+- **LED de señalización.** D4 (amarillo, subtensión) y D5 (rojo, sobretensión), alimentados desde `VCC` a través de R5 y R6 (2 kΩ) y conectados a las salidas de U1A y U1B. Están en la esquina inferior derecha, con su función serigrafiada.
+- **Valores en el esquemático.** Todas las resistencias tienen valor (ventana centrada en 9 V) y la huella de los trimmers coincide con la de la placa (Bourns 3296W, 20 kΩ).
 
 ## Fabricación
 
-No se recomienda fabricar esta revisión sin aplicar antes la corrección descrita arriba. Para encargar la placa, comprimir el contenido de `gerber/` en un `.zip` y subirlo al fabricante. Los archivos se generaron con la configuración por defecto de KiCad 9.
+Los Gerber de `gerber/` corresponden a la revisión 2. Para encargar la placa, comprimir el contenido de `gerber/` en un `.zip` y subirlo al fabricante. Los archivos se generaron con la configuración por defecto de KiCad 9.
